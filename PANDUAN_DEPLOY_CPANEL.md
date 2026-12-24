@@ -160,9 +160,9 @@ Jika `npm ci` gagal karena Node.js belum dipilih:
 Jika hosting tidak menyediakan Node.js dan terminal tidak memiliki npm:
 
 1. Jalankan `npm ci && npm run build` di komputer lokal.
-2. Hapus `public/build/` dan `public/hot/` dari `.gitignore` hanya jika asset memang ingin disimpan di Git.
+2. Folder `public/build/` sudah tidak diabaikan oleh `.gitignore`.
 3. Commit folder `public/build/`.
-4. Pul ulang repository dari cPanel.
+4. Pull ulang repository dari cPanel.
 
 Cara memakai Git untuk asset build tidak mengubah kode upload/media.
 
@@ -289,8 +289,7 @@ Script melakukan:
 
 - `git pull`
 - `composer install --no-dev`
-- `npm ci`
-- `npm run build`
+- pemeriksaan `public/build/` yang dibangun di komputer lokal
 - persiapan folder storage
 - `php artisan storage:link`
 - migrasi database

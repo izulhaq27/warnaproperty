@@ -10,9 +10,12 @@ git pull --ff-only origin "${DEPLOY_BRANCH:-main}"
 echo ">> Installing PHP dependencies..."
 composer install --no-dev --optimize-autoloader --no-interaction
 
-echo ">> Installing and building frontend assets..."
-npm ci
-npm run build
+echo ">> Checking frontend build assets..."
+if [ ! -d public/build ]; then
+    echo "Frontend build missing: run 'npm ci && npm run build' locally,"
+    echo "commit public/build, then pull it on cPanel."
+    exit 1
+fi
 
 echo ">> Preparing Laravel directories..."
 mkdir -p storage/app/public
