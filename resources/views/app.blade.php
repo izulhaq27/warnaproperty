@@ -4,7 +4,15 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <title inertia>{{ config('app.name', 'Warna Property Indonesia') }}</title>
+
+        <meta name="robots" content="{{ request()->is('admin*', 'login', 'dashboard', 'profile*') ? 'noindex, nofollow' : 'index, follow' }}">
+        <link rel="canonical" href="{{ url()->current() }}">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Warna Property Indonesia">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:image" content="{{ asset('logo.svg') }}">
+        <meta name="twitter:card" content="summary_large_image">
 
         <link rel="icon" type="image/svg+xml" href="/logo.svg">
         <link rel="alternate icon" href="/favicon.ico">

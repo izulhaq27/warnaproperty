@@ -21,6 +21,7 @@ use App\Http\Controllers\Site\FaqPageController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\PropertyCatalogController;
 use App\Http\Controllers\Site\ArticlePageController;
+use App\Http\Controllers\Site\SitemapController;
 use App\Http\Controllers\Site\StaticPageController;
 use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +37,7 @@ Route::get('/tentang-kami', AboutPageController::class)->name('site.about');
 Route::get('/faq', FaqPageController::class)->name('site.faq');
 Route::get('/artikel/{slug}', [ArticlePageController::class, 'show'])->name('site.article');
 Route::get('/halaman/{slug}', [StaticPageController::class, 'show'])->name('site.page');
+Route::get('/sitemap.xml', SitemapController::class)->name('site.sitemap');
 
 // Breeze mengarahkan user ke /dashboard setelah login; kita teruskan ke dashboard admin.
 Route::get('/dashboard', fn () => redirect()->route('admin.dashboard'))
