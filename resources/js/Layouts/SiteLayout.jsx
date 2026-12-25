@@ -16,6 +16,39 @@ const NAV = [
 function Brand({ settings, light = false }) {
     const logoSrc = settings?.logo || '/logo.svg';
 
+    const handleNavClick = (event, item, closeMenu = false) => {
+        if (isHome && item.section) {
+            event.preventDefault();
+            lockActiveSection(item.section);
+            if (window.location.hash) {
+                window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+
+            const scrollToTarget = () => {
+                if (item.section === 'beranda') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    document.getElementById(item.section)?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start',
+                    });
+                }
+            };
+
+            if (closeMenu) {
+                setOpen(false);
+                window.setTimeout(scrollToTarget, 60);
+            } else {
+                scrollToTarget();
+            }
+            return;
+        }
+
+        if (closeMenu) {
+            setOpen(false);
+        }
+    };
+
     return (
         <img
             src={logoSrc}
@@ -44,22 +77,37 @@ export default function SiteLayout({ site, children }) {
     };
 
     // Gulir halus saat menuju bagian di halaman yang sama (mis. /#tentang)
+    // Saat browser di-refresh pada halaman beranda, hapus hash dan kembalikan ke atas (Beranda).
     useEffect(() => {
         const root = document.documentElement;
         const previous = root.style.scrollBehavior;
         root.style.scrollBehavior = 'smooth';
 
-        const targetId = window.location.hash.slice(1);
-        if (targetId) {
-            requestAnimationFrame(() => {
-                document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
+        const navEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
+        const isReload = navEntry?.type === 'reload';
+
+        if (isHome && isReload) {
+            if ('scrollRestoration' in window.history) {
+                window.history.scrollRestoration = 'manual';
+            }
+            if (window.location.hash) {
+                window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+            setActiveSection('beranda');
+            window.scrollTo({ top: 0, behavior: 'auto' });
+        } else {
+            const targetId = window.location.hash.slice(1);
+            if (targetId) {
+                requestAnimationFrame(() => {
+                    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            }
         }
 
         return () => {
             root.style.scrollBehavior = previous;
         };
-    }, []);
+    }, [isHome]);
 
     useEffect(() => {
         if (!isHome) return undefined;
@@ -122,6 +170,39 @@ export default function SiteLayout({ site, children }) {
         return item.label === 'Tentang Kami' && route().current('site.about');
     };
 
+    const handleNavClick = (event, item, closeMenu = false) => {
+        if (isHome && item.section) {
+            event.preventDefault();
+            lockActiveSection(item.section);
+            if (window.location.hash) {
+                window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+
+            const scrollToTarget = () => {
+                if (item.section === 'beranda') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    document.getElementById(item.section)?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start',
+                    });
+                }
+            };
+
+            if (closeMenu) {
+                setOpen(false);
+                window.setTimeout(scrollToTarget, 60);
+            } else {
+                scrollToTarget();
+            }
+            return;
+        }
+
+        if (closeMenu) {
+            setOpen(false);
+        }
+    };
+
     return (
         <div className="flex min-h-screen flex-col bg-white text-gray-800">
             <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/95 backdrop-blur">
@@ -135,17 +216,7 @@ export default function SiteLayout({ site, children }) {
                             <a
                                 key={item.label}
                                 href={isHome && item.section ? `#${item.section}` : item.href}
-                                onClick={(event) => {
-                                    if (isHome && item.section) {
-                                        event.preventDefault();
-                                        lockActiveSection(item.section);
-                                        window.history.replaceState(null, '', `#${item.section}`);
-                                        document.getElementById(item.section)?.scrollIntoView({
-                                            behavior: 'smooth',
-                                            block: 'start',
-                                        });
-                                    }
-                                }}
+                                onClick={(event) => handleNavClick(event, item, false)}
                                 className={`border-b-2 py-5 text-sm font-medium transition ${
                                     isActive(item)
                                         ? 'border-teal-600 text-teal-700'
@@ -186,18 +257,7 @@ export default function SiteLayout({ site, children }) {
                             <a
                                 key={item.label}
                                 href={isHome && item.section ? `#${item.section}` : item.href}
-                                onClick={(event) => {
-                                    setOpen(false);
-                                    if (isHome && item.section) {
-                                        event.preventDefault();
-                                        lockActiveSection(item.section);
-                                        window.history.replaceState(null, '', `#${item.section}`);
-                                        document.getElementById(item.section)?.scrollIntoView({
-                                            behavior: 'smooth',
-                                            block: 'start',
-                                        });
-                                    }
-                                }}
+                                onClick={(event) => handleNavClick(event, item, true)}
                                 className={`block rounded-md px-3 py-2 text-sm font-medium hover:bg-teal-50 hover:text-teal-700 ${
                                     isActive(item) ? 'bg-teal-50 text-teal-700' : 'text-gray-700'
                                 }`}
