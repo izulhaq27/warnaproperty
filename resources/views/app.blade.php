@@ -14,9 +14,11 @@
         <meta property="og:image" content="{{ asset('logo.svg') }}">
         <meta name="twitter:card" content="summary_large_image">
 
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+        <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
         <link rel="icon" type="image/svg+xml" href="/logo.svg">
-        <link rel="alternate icon" href="/favicon.ico">
-        <link rel="apple-touch-icon" href="/logo.svg">
+        <link rel="apple-touch-icon" sizes="192x192" href="/favicon-192x192.png">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

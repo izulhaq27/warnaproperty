@@ -206,7 +206,7 @@ export default function SiteLayout({ site, children }) {
     return (
         <div className="flex min-h-screen flex-col bg-white text-gray-800">
             <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/95 backdrop-blur">
-                <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
+                <div className="mx-auto flex h-16 w-full max-w-6xl items-center         ustify-between px-4 sm:px-6">
                     <a href="/" aria-label="Beranda">
                         <Brand settings={settings} />
                     </a>
@@ -217,11 +217,10 @@ export default function SiteLayout({ site, children }) {
                                 key={item.label}
                                 href={isHome && item.section ? `#${item.section}` : item.href}
                                 onClick={(event) => handleNavClick(event, item, false)}
-                                className={`border-b-2 py-5 text-sm font-medium transition ${
-                                    isActive(item)
+                                className={`border-b-2 py-5 text-sm font-medium transition ${isActive(item)
                                         ? 'border-teal-600 text-teal-700'
                                         : 'border-transparent text-gray-600 hover:text-teal-700'
-                                }`}
+                                    }`}
                             >
                                 {item.label}
                             </a>
@@ -258,9 +257,8 @@ export default function SiteLayout({ site, children }) {
                                 key={item.label}
                                 href={isHome && item.section ? `#${item.section}` : item.href}
                                 onClick={(event) => handleNavClick(event, item, true)}
-                                className={`block rounded-md px-3 py-2 text-sm font-medium hover:bg-teal-50 hover:text-teal-700 ${
-                                    isActive(item) ? 'bg-teal-50 text-teal-700' : 'text-gray-700'
-                                }`}
+                                className={`block rounded-md px-3 py-2 text-sm font-medium hover:bg-teal-50 hover:text-teal-700 ${isActive(item) ? 'bg-teal-50 text-teal-700' : 'text-gray-700'
+                                    }`}
                             >
                                 {item.label}
                             </a>
