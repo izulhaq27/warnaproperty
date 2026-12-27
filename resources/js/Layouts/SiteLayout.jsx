@@ -206,7 +206,7 @@ export default function SiteLayout({ site, children }) {
     return (
         <div className="flex min-h-screen flex-col bg-white text-gray-800">
             <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/95 backdrop-blur">
-                <div className="mx-auto flex h-16 w-full max-w-6xl items-center         ustify-between px-4 sm:px-6">
+                <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
                     <a href="/" aria-label="Beranda">
                         <Brand settings={settings} />
                     </a>
