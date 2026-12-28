@@ -77,26 +77,39 @@ export default function SiteLayout({ site, children }) {
         }, 1200);
     };
 
-    // Tampilkan animasi loading hanya jika perpindahan halaman lambat (> 250ms)
+    // Tampilkan animasi Skeleton saat koneksi lambat (> 250ms), lalu ke Empty State jika timeout/gagal
     useEffect(() => {
         let showTimer = null;
-        let slowTimer = null;
+        let timeoutTimer = null;
 
         const startLoading = () => {
             window.clearTimeout(showTimer);
-            window.clearTimeout(slowTimer);
-            showTimer = window.setTimeout(() => setLoadingState('loading'), 250);
-            slowTimer = window.setTimeout(() => setLoadingState('slow'), 4000);
+            window.clearTimeout(timeoutTimer);
+            showTimer = window.setTimeout(() => setLoadingState('skeleton'), 250);
+            timeoutTimer = window.setTimeout(() => setLoadingState('empty'), 12000);
+        };
+
+        const showEmpty = () => {
+            window.clearTimeout(showTimer);
+            window.clearTimeout(timeoutTimer);
+            setLoadingState('empty');
         };
 
         const stopLoading = () => {
             window.clearTimeout(showTimer);
-            window.clearTimeout(slowTimer);
+            window.clearTimeout(timeoutTimer);
             setLoadingState(null);
         };
 
         const removeStart = router.on('start', startLoading);
-        const removeFinish = router.on('finish', stopLoading);
+        const removeFinish = router.on('finish', (event) => {
+            if (event.detail.visit.cancelled || event.detail.visit.interrupted) {
+                return;
+            }
+            stopLoading();
+        });
+        const removeException = router.on('exception', showEmpty);
+        const removeInvalid = router.on('invalid', showEmpty);
         window.addEventListener('beforeunload', startLoading);
         window.addEventListener('pageshow', stopLoading);
 
@@ -104,6 +117,8 @@ export default function SiteLayout({ site, children }) {
             stopLoading();
             removeStart();
             removeFinish();
+            removeException();
+            removeInvalid();
             window.removeEventListener('beforeunload', startLoading);
             window.removeEventListener('pageshow', stopLoading);
         };
@@ -310,30 +325,68 @@ export default function SiteLayout({ site, children }) {
                 )}
             </header>
 
-            <main className="flex-1">{children}</main>
+            <main className="relative flex-1">
+                {loadingState ? (
+                    <div role="status" aria-live="polite" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+                        {loadingState === 'skeleton' ? (
+                            <div className="animate-pulse space-y-10">
+                                {/* Header / Hero Skeleton */}
+                                <div className="space-y-4">
+                                    <div className="h-3 w-28 rounded-full bg-teal-100" />
+                                    <div className="h-8 w-2/3 max-w-md rounded-xl bg-gray-200" />
+                                    <div className="h-4 w-full max-w-xl rounded-lg bg-gray-100" />
+                                    <div className="h-4 w-4/5 max-w-lg rounded-lg bg-gray-100" />
+                                </div>
 
-            {loadingState && (
-                <div
-                    role="status"
-                    aria-live="polite"
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-white/65 backdrop-blur-[2px] transition-opacity"
-                >
-                    <div className="flex flex-col items-center gap-3 rounded-2xl border border-teal-100 bg-white px-7 py-6 shadow-xl">
-                        <div className="relative flex h-12 w-12 items-center justify-center">
-                            <span className="absolute inset-0 animate-spin rounded-full border-[3px] border-teal-100 border-t-teal-600" />
-                            <span className="h-5 w-5 animate-pulse rounded-full bg-teal-500/20" />
-                        </div>
-                        <div className="text-center">
-                            <p className="text-sm font-semibold text-gray-800">Memuat halaman...</p>
-                            {loadingState === 'slow' && (
-                                <p className="mt-1 text-xs text-gray-500">
-                                    Koneksi agak lambat, mohon tunggu sebentar...
+                                {/* Cards Grid Skeleton */}
+                                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                    {[1, 2, 3].map((item) => (
+                                        <div
+                                            key={item}
+                                            className="overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"
+                                        >
+                                            <div className="aspect-[16/10] w-full rounded-xl bg-gray-200" />
+                                            <div className="mt-4 space-y-3">
+                                                <div className="h-3 w-24 rounded-full bg-teal-100" />
+                                                <div className="h-5 w-3/4 rounded-lg bg-gray-200" />
+                                                <div className="h-3 w-1/2 rounded-lg bg-gray-100" />
+                                                <div className="grid grid-cols-4 gap-2 pt-2">
+                                                    <div className="h-9 rounded-lg bg-gray-100" />
+                                                    <div className="h-9 rounded-lg bg-gray-100" />
+                                                    <div className="h-9 rounded-lg bg-gray-100" />
+                                                    <div className="h-9 rounded-lg bg-gray-100" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ) : (
+                            /* Empty State saat koneksi gagal / timeout */
+                            <div className="mx-auto my-8 max-w-md rounded-2xl border border-dashed border-gray-200 bg-gray-50/70 px-6 py-14 text-center">
+                                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-teal-50 text-teal-600">
+                                    <Icon name="home" className="h-7 w-7" />
+                                </span>
+                                <h3 className="mt-4 text-base font-bold text-gray-900">
+                                    Halaman Belum Dapat Dimuat
+                                </h3>
+                                <p className="mt-1.5 text-xs leading-relaxed text-gray-500">
+                                    Koneksi internet tampak lambat atau terputus. Silakan periksa jaringan Anda lalu coba muat ulang.
                                 </p>
-                            )}
-                        </div>
+                                <button
+                                    type="button"
+                                    onClick={() => window.location.reload()}
+                                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-700"
+                                >
+                                    Muat Ulang
+                                </button>
+                            </div>
+                        )}
                     </div>
-                </div>
-            )}
+                ) : (
+                    children
+                )}
+            </main>
 
             <footer className="border-t border-gray-100 bg-white">
                 <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
