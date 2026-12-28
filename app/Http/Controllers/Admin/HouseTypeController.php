@@ -131,8 +131,8 @@ class HouseTypeController extends Controller
         Media::attachGallery($houseType, $request->file('gallery', []), 'house-types/gallery');
 
         return redirect()
-            ->route('admin.house-types.edit', $houseType)
-            ->with('status', 'Perubahan tipe rumah disimpan.');
+            ->route('admin.house-types.index')
+            ->with('status', 'Tipe rumah berhasil diperbarui.');
     }
 
     public function destroy(HouseType $houseType): RedirectResponse

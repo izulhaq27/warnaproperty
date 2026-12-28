@@ -76,8 +76,8 @@ class PageController extends Controller
         $staticPage->update($data);
 
         return redirect()
-            ->route('admin.pages.edit', $staticPage)
-            ->with('status', 'Perubahan halaman disimpan.');
+            ->route('admin.pages.index')
+            ->with('status', 'Halaman berhasil diperbarui.');
     }
 
     public function destroy(Page $staticPage): RedirectResponse

@@ -111,8 +111,8 @@ class ArticleController extends Controller
         $article->update($data);
 
         return redirect()
-            ->route('admin.articles.edit', $article)
-            ->with('status', 'Perubahan artikel disimpan.');
+            ->route('admin.articles.index')
+            ->with('status', 'Artikel berhasil diperbarui.');
     }
 
     public function destroy(Article $article): RedirectResponse

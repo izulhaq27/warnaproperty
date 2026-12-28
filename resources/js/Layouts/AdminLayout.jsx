@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 
 // heading: judul kelompok menu (bukan link).
@@ -47,9 +47,27 @@ function MenuItem({ item }) {
 }
 
 export default function AdminLayout({ header, children }) {
-    const { auth } = usePage().props;
+    const page = usePage();
+    const { auth, flash, status: pageStatus, error: pageError } = page.props;
     const user = auth.user;
     const [open, setOpen] = useState(false);
+    const [toast, setToast] = useState(null);
+
+    const statusMessage = flash?.status || pageStatus || null;
+    const errorMessage = flash?.error || pageError || null;
+
+    useEffect(() => {
+        if (statusMessage) {
+            setToast({ type: 'success', text: statusMessage });
+        } else if (errorMessage) {
+            setToast({ type: 'error', text: errorMessage });
+        } else {
+            return undefined;
+        }
+
+        const timer = window.setTimeout(() => setToast(null), 4000);
+        return () => window.clearTimeout(timer);
+    }, [page.props]);
 
     const items = MENU.filter((item) => item.roles.includes(user.role));
 
@@ -124,6 +142,47 @@ export default function AdminLayout({ header, children }) {
 
                 <main className="p-4 sm:p-6">{children}</main>
             </div>
+
+            {toast && (
+                <div
+                    role="status"
+                    aria-live="polite"
+                    className={`fixed right-4 top-20 z-50 flex max-w-sm items-center gap-3 rounded-xl border px-4 py-3 shadow-lg transition-all ${
+                        toast.type === 'error'
+                            ? 'border-red-200 bg-white text-red-800'
+                            : 'border-teal-200 bg-white text-gray-800'
+                    }`}
+                >
+                    <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                            toast.type === 'error'
+                                ? 'bg-red-100 text-red-600'
+                                : 'bg-teal-100 text-teal-600'
+                        }`}
+                    >
+                        {toast.type === 'error' ? (
+                            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        ) : (
+                            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                        )}
+                    </span>
+                    <span className="text-sm font-medium">{toast.text}</span>
+                    <button
+                        type="button"
+                        onClick={() => setToast(null)}
+                        className="ml-1 rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                        aria-label="Tutup notifikasi"
+                    >
+                        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            )}
         </div>
     );
 }

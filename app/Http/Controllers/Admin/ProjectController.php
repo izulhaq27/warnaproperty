@@ -126,8 +126,8 @@ class ProjectController extends Controller
         Media::attachGallery($project, $request->file('gallery', []), 'projects/gallery');
 
         return redirect()
-            ->route('admin.projects.edit', $project)
-            ->with('status', 'Perubahan proyek disimpan.');
+            ->route('admin.projects.index')
+            ->with('status', 'Proyek berhasil diperbarui.');
     }
 
     public function destroy(Project $project): RedirectResponse

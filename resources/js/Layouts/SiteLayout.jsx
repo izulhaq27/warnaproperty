@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import Icon from '@/Components/Site/Icon';
 import { LINKS } from '@/Components/Site/links';
 import { waLink } from '@/Components/Site/format';
@@ -62,6 +62,7 @@ export default function SiteLayout({ site, children }) {
     const { settings, socialLinks, pages, hasFaq } = site;
     const [open, setOpen] = useState(false);
     const [activeSection, setActiveSection] = useState('beranda');
+    const [loadingState, setLoadingState] = useState(null);
     const navigationLockRef = useRef(null);
     const whatsapp = waLink(settings.whatsapp_number);
     const isHome = typeof route === 'function' && route().current('home');
@@ -75,6 +76,38 @@ export default function SiteLayout({ site, children }) {
             navigationLockRef.current = null;
         }, 1200);
     };
+
+    // Tampilkan animasi loading hanya jika perpindahan halaman lambat (> 250ms)
+    useEffect(() => {
+        let showTimer = null;
+        let slowTimer = null;
+
+        const startLoading = () => {
+            window.clearTimeout(showTimer);
+            window.clearTimeout(slowTimer);
+            showTimer = window.setTimeout(() => setLoadingState('loading'), 250);
+            slowTimer = window.setTimeout(() => setLoadingState('slow'), 4000);
+        };
+
+        const stopLoading = () => {
+            window.clearTimeout(showTimer);
+            window.clearTimeout(slowTimer);
+            setLoadingState(null);
+        };
+
+        const removeStart = router.on('start', startLoading);
+        const removeFinish = router.on('finish', stopLoading);
+        window.addEventListener('beforeunload', startLoading);
+        window.addEventListener('pageshow', stopLoading);
+
+        return () => {
+            stopLoading();
+            removeStart();
+            removeFinish();
+            window.removeEventListener('beforeunload', startLoading);
+            window.removeEventListener('pageshow', stopLoading);
+        };
+    }, []);
 
     // Gulir halus saat menuju bagian di halaman yang sama (mis. /#tentang)
     // Saat browser di-refresh pada halaman beranda, hapus hash dan kembalikan ke atas (Beranda).
@@ -278,6 +311,29 @@ export default function SiteLayout({ site, children }) {
             </header>
 
             <main className="flex-1">{children}</main>
+
+            {loadingState && (
+                <div
+                    role="status"
+                    aria-live="polite"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-white/65 backdrop-blur-[2px] transition-opacity"
+                >
+                    <div className="flex flex-col items-center gap-3 rounded-2xl border border-teal-100 bg-white px-7 py-6 shadow-xl">
+                        <div className="relative flex h-12 w-12 items-center justify-center">
+                            <span className="absolute inset-0 animate-spin rounded-full border-[3px] border-teal-100 border-t-teal-600" />
+                            <span className="h-5 w-5 animate-pulse rounded-full bg-teal-500/20" />
+                        </div>
+                        <div className="text-center">
+                            <p className="text-sm font-semibold text-gray-800">Memuat halaman...</p>
+                            {loadingState === 'slow' && (
+                                <p className="mt-1 text-xs text-gray-500">
+                                    Koneksi agak lambat, mohon tunggu sebentar...
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
 
             <footer className="border-t border-gray-100 bg-white">
                 <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
