@@ -8,7 +8,6 @@ const MENU = [
     { label: 'Tipe Rumah', routeName: 'admin.house-types.index', match: 'admin.house-types.*', roles: ['admin', 'editor'] },
     { label: 'Artikel', routeName: 'admin.articles.index', match: 'admin.articles.*', roles: ['admin', 'editor'] },
     { label: 'Kategori Artikel', routeName: 'admin.article-categories.index', match: 'admin.article-categories.*', roles: ['admin', 'editor'] },
-    { label: 'Pesan Masuk', routeName: 'admin.messages.index', match: 'admin.messages.*', roles: ['admin', 'editor'] },
     { heading: 'Konten Beranda', roles: ['admin', 'editor'] },
     { label: 'Keunggulan', routeName: 'admin.features.index', match: 'admin.features.*', roles: ['admin', 'editor'] },
     { label: 'Statistik', routeName: 'admin.stats.index', match: 'admin.stats.*', roles: ['admin', 'editor'] },

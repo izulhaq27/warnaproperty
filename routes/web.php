@@ -3,7 +3,6 @@
 use App\Http\Controllers\Admin\ArticleCategoryController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\CompanyStatController;
-use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\FeatureController;
@@ -87,14 +86,6 @@ Route::middleware(['auth', EnsureUserHasRole::class . ':admin,editor'])
             ->only(['index', 'store', 'update', 'destroy'])
             ->parameters(['kategori-artikel' => 'articleCategory'])
             ->names('article-categories');
-
-        // Kotak masuk pesan dari form kontak
-        Route::resource('pesan-masuk', ContactMessageController::class)
-            ->only(['index', 'show', 'destroy'])
-            ->parameters(['pesan-masuk' => 'contactMessage'])
-            ->names('messages');
-        Route::patch('pesan-masuk/{contactMessage}/status', [ContactMessageController::class, 'updateStatus'])
-            ->name('messages.status');
 
         // Halaman statis (Syarat & Ketentuan, Kebijakan Privasi, dst.)
         Route::resource('halaman', PageController::class)
